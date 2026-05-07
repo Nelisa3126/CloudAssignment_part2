@@ -1,0 +1,55 @@
+﻿@model EventEase.Models.Booking
+
+@{
+    ViewData["Title"] = "Create Booking";
+}
+
+<h1>Create Booking</h1>
+
+<hr />
+
+<div asp-validation-summary="All" class="text-danger mb-3"></div>
+
+<form asp-action="Create" method="post">
+    @Html.AntiForgeryToken()
+
+    <div class="mb-3">
+        <label asp-for="Booking_Date" class="form-label"></label>
+        <input asp-for="Booking_Date" class="form-control" type="date" />
+        <span asp-validation-for="Booking_Date" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Price" class="form-label">Price</label>
+        <div class="input-group">
+            <span class="input-group-text">R</span>
+            <input asp-for="Price" class="form-control" type="number" min="0" max="60" placeholder="Enter price (0 - 60)" />
+        </div>
+        <span asp-validation-for="Price" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Event_Id" class="form-label">Event</label>
+        <select asp-for="Event_Id" class="form-select" asp-items="ViewBag.Event_Id">
+            <option value="">-- Select Event --</option>
+        </select>
+        <span asp-validation-for="Event_Id" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Venue_Id" class="form-label">Venue</label>
+        <select asp-for="Venue_Id" class="form-select" asp-items="ViewBag.Venue_Id">
+            <option value="">-- Select Venue --</option>
+        </select>
+        <span asp-validation-for="Venue_Id" class="text-danger"></span>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Create</button>
+    <a asp-action="Index" class="btn btn-secondary">Back to List</a>
+</form>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

@@ -1,0 +1,100 @@
+﻿@model EventEase.Models.Venue
+
+@{
+    ViewData["Title"] = "Edit";
+}
+
+<h1>Edit</h1>
+
+<h4>Venue</h4>
+<hr />
+<div class="row">
+    <div class="col-md-4">
+        <form asp-action="Edit" enctype="multipart/form-data">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <input type="hidden" asp-for="Venue_Id" />
+            <div class="form-group">
+                <label asp-for="Venue_Name" class="control-label"></label>
+                <input asp-for="Venue_Name" class="form-control" />
+                <span asp-validation-for="Venue_Name" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="Venue_Description" class="control-label"></label>
+                <input asp-for="Venue_Description" class="form-control" />
+                <span asp-validation-for="Venue_Description" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="Capacity" class="control-label"></label>
+                <input asp-for="Capacity" class="form-control" />
+                <span asp-validation-for="Capacity" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="Location" class="control-label"></label>
+                <input asp-for="Location" class="form-control" />
+                <span asp-validation-for="Location" class="text-danger"></span>
+            </div>
+            <!-- Image Upload (replaces plain URL input) -->
+            <div class="mb-4">
+                <label asp-for="VenueImageFile" class="form-label">
+                    <i class="fas fa-upload"></i> Upload Venue Image
+                    <span style="font-weight:400; color:#94a3b8; font-size:0.8rem;">(Optional)</span>
+                </label>
+
+                <!-- Styled drag and drop area -->
+                <div style="border:2px dashed #BDE8F5; border-radius:12px; padding:1.5rem;
+                text-align:center; background:#f8faff; transition: border-color 0.3s ease;"
+                     id="dropZoneCreate"
+                     ondragover="event.preventDefault(); this.style.borderColor='#4988C4';"
+                     ondragleave="this.style.borderColor='#BDE8F5';"
+                     ondrop="handleDrop(event, 'ImageFile', 'previewCreate', 'dropZoneCreate')">
+                    <i class="fas fa-cloud-arrow-up fa-2x mb-2" style="color:#4988C4;"></i>
+                    <p class="mb-1" style="font-size:0.88rem; color:#64748b;">
+                        Drag &amp; drop an image here, or
+                        <label for="VenueImageFile"
+                               style="color:#1C4D8D; font-weight:600; cursor:pointer; text-decoration:underline;">
+                            browse
+                        </label>
+                    </p>
+                    <p class="mb-0" style="font-size:0.78rem; color:#94a3b8;">
+                        JPG, PNG, GIF, WEBP &mdash; max 5 MB
+                    </p>
+                </div>
+
+                <input asp-for="VenueImageFile"
+                       type="file"
+                       id="VenueImageFile"
+                       accept="image/*"
+                       class="d-none"
+                       onchange="previewImage(this, 'previewCreate')" />
+
+                <!-- Image preview (shown after file is selected) -->
+                <div id="previewCreate" class="mt-3 d-none">
+                    <p class="form-label mb-2">
+                        <i class="fas fa-eye" style="color:#4988C4;"></i> Preview
+                    </p>
+                    <img id="previewCreateImg"
+                         src="#" alt="Preview"
+                         style="height:120px; width:auto; border-radius:10px; border:2px solid #BDE8F5;" />
+                    <button type="button"
+                            class="btn-action btn-action-delete ms-3"
+                            onclick="clearImage('VenueImageFile', 'previewCreate')">
+                        <i class="fas fa-xmark"></i> Remove
+                    </button>
+                </div>
+
+                <span asp-validation-for="VenueImageFile" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <input type="submit" value="Save" class="btn btn-primary" />
+            </div>
+        </form>
+    </div>
+</div>
+
+<div>
+    <a asp-action="Index">Back to List</a>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}
