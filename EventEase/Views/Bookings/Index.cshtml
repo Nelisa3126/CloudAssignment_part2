@@ -1,4 +1,116 @@
-﻿@model IEnumerable<EventEase.Models.Booking>
+﻿@*
+=============================================================================
+  CODE ATTRIBUTION — Venues/Index.cshtml
+=============================================================================
+
+  PROJECT       : EventEase (ASP.NET Core MVC)
+  FILE          : Views/Venues/Index.cshtml
+  DESCRIPTION   : Venues listing page with search/filter, table display,
+                  and CRUD action buttons.
+
+─────────────────────────────────────────────────────────────────────────────
+  FRAMEWORK & PLATFORM
+─────────────────────────────────────────────────────────────────────────────
+
+  ASP.NET Core MVC — Razor View Engine
+  · Official Docs  : https://learn.microsoft.com/en-us/aspnet/core/mvc/views/razor
+  · Tag Helpers    : https://learn.microsoft.com/en-us/aspnet/core/mvc/views/tag-helpers/intro
+  · ViewData Dict  : https://learn.microsoft.com/en-us/aspnet/core/mvc/views/overview#viewdata
+
+  Razor Directives used:
+  · @model         : https://learn.microsoft.com/en-us/aspnet/core/mvc/views/razor#model
+  · @if / @foreach : https://learn.microsoft.com/en-us/aspnet/core/mvc/views/razor#control-structures
+  · @Html Helpers  : https://learn.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.mvc.rendering.ihtmlhelper
+  · TempData       : https://learn.microsoft.com/en-us/aspnet/core/fundamentals/app-state#tempdata
+
+  Tag Helpers used:
+  · asp-action     : https://learn.microsoft.com/en-us/aspnet/core/mvc/views/tag-helpers/built-in/anchor-tag-helper
+  · asp-route-id   : https://learn.microsoft.com/en-us/aspnet/core/mvc/views/tag-helpers/built-in/anchor-tag-helper#asp-route-id
+
+─────────────────────────────────────────────────────────────────────────────
+  CSS & LAYOUT
+─────────────────────────────────────────────────────────────────────────────
+
+  CSS linear-gradient()
+  · MDN Reference  : https://developer.mozilla.org/en-US/docs/Web/CSS/gradient/linear-gradient
+
+  CSS Grid Layout (grid-template-columns)
+  · MDN Reference  : https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_grid_layout
+
+  CSS Flexbox (display: flex, align-items, gap)
+  · MDN Reference  : https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_flexible_box_layout
+
+  CSS text-overflow: ellipsis
+  · MDN Reference  : https://developer.mozilla.org/en-US/docs/Web/CSS/text-overflow
+
+  CSS border-radius
+  · MDN Reference  : https://developer.mozilla.org/en-US/docs/Web/CSS/border-radius
+
+─────────────────────────────────────────────────────────────────────────────
+  ICON LIBRARY
+─────────────────────────────────────────────────────────────────────────────
+
+  Font Awesome 5 (Free)
+  · CDN / Setup    : https://cdnjs.com/libraries/font-awesome
+  · Icon Gallery   : https://fontawesome.com/icons
+  · Icons used in this file:
+      fa-map-marker-alt  → https://fontawesome.com/icons/map-marker-alt
+      fa-search          → https://fontawesome.com/icons/search
+      fa-times           → https://fontawesome.com/icons/times
+      fa-filter          → https://fontawesome.com/icons/filter
+      fa-list            → https://fontawesome.com/icons/list
+      fa-plus            → https://fontawesome.com/icons/plus
+      fa-users           → https://fontawesome.com/icons/users
+      fa-check-circle    → https://fontawesome.com/icons/check-circle
+      fa-info-circle     → https://fontawesome.com/icons/info-circle
+
+─────────────────────────────────────────────────────────────────────────────
+  BOOTSTRAP 5 UTILITY CLASSES
+─────────────────────────────────────────────────────────────────────────────
+
+  Bootstrap 5 — Utility & Component classes used:
+  · Official Docs        : https://getbootstrap.com/docs/5.3/getting-started/introduction/
+
+  · alert / alert-success: https://getbootstrap.com/docs/5.3/components/alerts/
+  · alert-dismissible    : https://getbootstrap.com/docs/5.3/components/alerts/#dismissing
+  · btn-close            : https://getbootstrap.com/docs/5.3/components/close-button/
+  · fade show            : https://getbootstrap.com/docs/5.3/utilities/display/
+  · d-inline-flex        : https://getbootstrap.com/docs/5.3/utilities/flex/
+  · gap-1                : https://getbootstrap.com/docs/5.3/utilities/spacing/#gap
+  · me-1 / me-2          : https://getbootstrap.com/docs/5.3/utilities/spacing/
+  · mb-4                 : https://getbootstrap.com/docs/5.3/utilities/spacing/
+  · text-muted           : https://getbootstrap.com/docs/5.3/utilities/colors/#colors
+  · font-monospace       : https://getbootstrap.com/docs/5.3/utilities/text/#font-monospace
+  · shadow-sm            : https://getbootstrap.com/docs/5.3/utilities/shadows/
+  · rounded-3            : https://getbootstrap.com/docs/5.3/utilities/borders/#border-radius
+  · border-0             : https://getbootstrap.com/docs/5.3/utilities/borders/
+  · bg-light             : https://getbootstrap.com/docs/5.3/utilities/background/
+
+  data-bs-dismiss="alert":
+  · Bootstrap JS dismiss : https://getbootstrap.com/docs/5.3/components/alerts/#javascript-behavior
+
+─────────────────────────────────────────────────────────────────────────────
+  C# / .NET TYPES & METHODS
+─────────────────────────────────────────────────────────────────────────────
+
+  IEnumerable<T>
+  · Docs : https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ienumerable-1
+
+  .Count()  (LINQ extension)
+  · Docs : https://learn.microsoft.com/en-us/dotnet/api/system.linq.enumerable.count
+
+  .Any()  (LINQ extension)
+  · Docs : https://learn.microsoft.com/en-us/dotnet/api/system.linq.enumerable.any
+
+  string.IsNullOrEmpty()
+  · Docs : https://learn.microsoft.com/en-us/dotnet/api/system.string.isnullorempty
+
+  Html.DisplayNameFor()
+  · Docs : https://learn.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.mvc.rendering.ihtmlhelper-1.displaynamefor
+
+=============================================================================
+*@
+@model IEnumerable<EventEase.Models.Booking>
 @{ ViewData["Title"] = "Bookings"; }
 
 <style>

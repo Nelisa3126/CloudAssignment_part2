@@ -8,7 +8,67 @@ using Microsoft.EntityFrameworkCore;
 using EventEase.Data;
 using EventEase.Models;
 using EventEase.Services;
+//=============================================================================
+// CODE ATTRIBUTION — EventsController.cs
+//=============================================================================
 
+// Usage  : [ValidateAntiForgeryToken] — CSRF protection on all POST actions
+// Author : Microsoft
+// Link   : https://learn.microsoft.com/en-us/aspnet/core/security/anti-request-forgery
+// Date Accessed: 7 May 2026
+
+// Usage  : [Bind] attribute — overposting/mass assignment protection on
+//          Create and Edit POST actions
+// Author : Microsoft
+// Link   : https://learn.microsoft.com/en-us/aspnet/mvc/overview/getting-started/getting-started-with-ef-using-mvc/implementing-basic-crud-functionality-with-the-entity-framework-in-asp-net-mvc-application#overposting
+// Date Accessed: 7 May 2026
+
+// Usage  : ModelState.Remove("ImageUrl") — suppressing validation on a
+//          field not submitted in the form, preventing false ModelState
+//          failures on optional file-upload fields
+// Author : Stack Overflow
+// Link   : https://stackoverflow.com/q/6280506
+// Date Accessed: 7 May 2026
+
+// Usage  : DbUpdateConcurrencyException — catching optimistic concurrency
+//          conflicts in the Edit POST action and re-checking entity existence
+//          before deciding whether to re-throw or return NotFound
+// Author : Microsoft
+// Link   : https://learn.microsoft.com/en-us/ef/core/saving/concurrency
+// Date Accessed: 7 May 2026
+
+// Usage  : Azure Blob Storage — async image upload and delete via a custom
+//          BlobService wrapper around the Azure.Storage.Blobs SDK
+// Author : Microsoft
+// Link   : https://learn.microsoft.com/en-us/azure/storage/blobs/storage-blob-dotnet-get-started
+// Date Accessed: 7 May 2026
+
+// Usage  : @ prefix on reserved keyword identifier (@event) — escaping
+//          C# reserved words for use as variable names
+// Author : Microsoft
+// Link   : https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/tokens/verbatim
+// Date Accessed: 7 May 2026
+
+//=============================================================================
+// AI USE DECLARATION — EventsController.cs
+//=============================================================================
+
+// Portions of this controller were developed with the assistance of
+// Claude (Anthropic), an AI assistant.
+//
+// AI was used to assist with:
+//   - Structuring exception handling blocks (ArgumentException,
+//     InvalidOperationException, DbUpdateConcurrencyException)
+//   - Blob image upload/delete lifecycle within Create, Edit, and Delete
+//   - ModelState.Remove() pattern for optional file-upload fields
+//
+// The following link leads to a conversation log relevant to this content:
+// Link: https://claude.ai/share/2be08082-ff2c-49f1-b5a4-44c26e0f9782
+//
+// Note: All AI-generated suggestions were reviewed, tested, and adapted
+// by the me before inclusion in this codebase.
+
+//=============================================================================
 namespace EventEase.Controllers
 {
     public class EventsController : Controller

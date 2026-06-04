@@ -7,7 +7,101 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using EventEase.Data;
 using EventEase.Models;
+//=============================================================================
+// CODE ATTRIBUTION — BookingsController.cs
+//=============================================================================
 
+// Usage  : [ValidateAntiForgeryToken] — CSRF protection on all POST actions
+// Author : Microsoft
+// Link   : https://learn.microsoft.com/en-us/aspnet/core/security/anti-request-forgery
+// Date Accessed: 4 June 2026
+
+// Usage  : [Bind] attribute — overposting/mass assignment protection on
+//          Create and Edit POST actions
+// Author : Microsoft
+// Link   : https://learn.microsoft.com/en-us/aspnet/mvc/overview/getting-started/getting-started-with-ef-using-mvc/implementing-basic-crud-functionality-with-the-entity-framework-in-asp-net-mvc-application#overposting
+// Date Accessed: 4 June 2026
+
+// Usage  : Include() — eager loading of related Event and Venue navigation
+//          properties when querying Bookings, used in Index, Details, and Delete
+// Author : Microsoft
+// Link   : https://learn.microsoft.com/en-us/ef/core/querying/related-data/eager
+// Date Accessed: 4 June 2026
+
+// Usage  : AsQueryable() — deferred LINQ query building; allows filters to
+//          be chained conditionally before the query is sent to the database
+// Author : Microsoft
+// Link   : https://learn.microsoft.com/en-us/dotnet/api/system.linq.queryable
+// Date Accessed: 4 June 2026
+
+// Usage  : Enum.GetValues() + .Cast<T>() + .Select() — dynamically building
+//          a dropdown list from an enum (EventType) for the category filter
+// Author : Microsoft
+// Link   : https://learn.microsoft.com/en-us/dotnet/api/system.enum.getvalues
+// Date Accessed: 4 June 2026
+
+// Usage  : Enum.TryParse<T>() — safely parsing the selectedCategory string
+//          query parameter back into an EventType enum value for filtering
+// Author : Microsoft
+// Link   : https://learn.microsoft.com/en-us/dotnet/api/system.enum.tryparse
+// Date Accessed: 4 June 2026
+
+// Usage  : SelectList constructor with selected-value overload — pre-selecting
+//          the current value in Event and Venue dropdowns on Edit/Create views
+// Author : Microsoft
+// Link   : https://learn.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.mvc.rendering.selectlist
+// Date Accessed: 4 June 2026
+
+// Usage  : DbUpdateConcurrencyException — handling optimistic concurrency
+//          conflicts in the Edit POST action; checks entity existence before
+//          deciding whether to return NotFound or re-throw
+// Author : Microsoft
+// Link   : https://learn.microsoft.com/en-us/ef/core/saving/concurrency
+// Date Accessed: 4 June 2026
+
+// Usage  : DateTime.Date property — stripping the time component when
+//          comparing booking dates, used in both date-range filters and
+//          the double-booking guard
+// Author : Microsoft
+// Link   : https://learn.microsoft.com/en-us/dotnet/api/system.datetime.date
+// Date Accessed: 4 June 2026
+
+// Usage  : HasDoubleBooking() — custom double-booking prevention helper;
+//          uses an optional excludeBookingId parameter to allow a booking
+//          to be edited without conflicting with itself
+// Concept: Unique constraint enforcement at application layer via LINQ .Any()
+// Author : Stack Overflow
+// Link   : https://stackoverflow.com/q/3855772
+// Date Accessed: 4 June 2026
+
+// Usage  : Nullable DateTime? parameters with .HasValue / .Value pattern —
+//          optional date range filter parameters in the Index action
+// Author : Microsoft
+// Link   : https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/builtin-types/nullable-value-types
+// Date Accessed: 4 June 2026
+
+//=============================================================================
+// AI USE DECLARATION — BookingsController.cs
+//=============================================================================
+
+// Portions of this controller were developed with the assistance of
+// Claude (Anthropic), an AI assistant.
+//
+// AI was used to assist with:
+//   - Chained conditional LINQ filtering pattern using AsQueryable()
+//   - Double-booking prevention logic in HasDoubleBooking(), including
+//     the optional excludeBookingId parameter to handle edit scenarios
+//   - Enum-to-SelectList conversion for the category dropdown
+//   - DateTime.Date comparison pattern for date-range filtering
+//
+// The following link leads to a conversation log relevant to this content:
+// Link: https://claude.ai/chat/d8fd111c-e38c-4a00-bb19-7a3a9ecc31d2
+//       
+//
+// Note: All AI-generated suggestions were reviewed, tested, and adapted
+// by the me before inclusion in this codebase.
+
+//=============================================================================
 namespace EventEase.Controllers
 {
     public class BookingsController : Controller

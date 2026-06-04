@@ -24,6 +24,54 @@ using EventEase.Services;
 //Date Published: 2025
 //Version: ASP.NET Core 8.0 / 9.0
 
+//=============================================================================
+// CODE ATTRIBUTION — VenuesController.cs
+//=============================================================================
+
+// Usage  : Overposting / bind attribute protection on POST actions
+// Concept: Using [Bind] to whitelist model properties and prevent mass assignment
+// Author : Microsoft
+// Link   : https://learn.microsoft.com/en-us/aspnet/mvc/overview/getting-started/getting-started-with-ef-using-mvc/implementing-basic-crud-functionality-with-the-entity-framework-in-asp-net-mvc-application#overposting
+// Date Accessed: 7 May 2026
+
+// Usage  : [ValidateAntiForgeryToken] — CSRF protection on POST actions
+// Author : Microsoft
+// Link   : https://learn.microsoft.com/en-us/aspnet/core/security/anti-request-forgery
+// Date Accessed: 7 May 2026
+
+// Usage  : AsNoTracking() — reading an entity without attaching it to the
+//          change tracker, used here to preserve the existing Venue_Url
+//          when no new image is uploaded during an edit
+// Author : Microsoft
+// Link   : https://learn.microsoft.com/en-us/ef/core/querying/tracking#no-tracking-queries
+// Date Accessed: 7 May 2026
+
+// Usage  : DbUpdateConcurrencyException — handling optimistic concurrency
+//          conflicts when two users edit the same record simultaneously
+// Author : Microsoft
+// Link   : https://learn.microsoft.com/en-us/ef/core/saving/concurrency
+// Date Accessed: 7 May 2026
+
+// Usage  : Include() — eager loading of related navigation properties
+//          (Bookings) when loading a Venue for deletion
+// Author : Microsoft
+// Link   : https://learn.microsoft.com/en-us/ef/core/querying/related-data/eager
+// Date Accessed: 7 May 2026
+
+// Usage  : ModelState.Remove() — selectively clearing a model state key
+//          so validation does not fail on a field not submitted in a form
+// Author : Stack Overflow
+// Link   : https://stackoverflow.com/q/6280506
+// Date Accessed: 7 May 2026
+
+// Usage  : Blob Storage upload/delete pattern with Azure Blob Service
+//          (custom BlobService wrapper around Azure.Storage.Blobs SDK)
+// Author : Microsoft
+// Link   : https://learn.microsoft.com/en-us/azure/storage/blobs/storage-blob-dotnet-get-started
+// Date Accessed: 7 May 2026
+
+//=============================================================================
+
 namespace EventEase.Controllers
 {
     public class VenuesController : Controller
