@@ -13,6 +13,7 @@
         <form asp-action="Edit" enctype="multipart/form-data">
             <div asp-validation-summary="ModelOnly" class="text-danger"></div>
             <input type="hidden" asp-for="Venue_Id" />
+            <input type="hidden" asp-for="Venue_Url" />
             <div class="form-group">
                 <label asp-for="Venue_Name" class="control-label"></label>
                 <input asp-for="Venue_Name" class="form-control" />
@@ -46,7 +47,7 @@
                      id="dropZoneCreate"
                      ondragover="event.preventDefault(); this.style.borderColor='#4988C4';"
                      ondragleave="this.style.borderColor='#BDE8F5';"
-                     ondrop="handleDrop(event, 'ImageFile', 'previewCreate', 'dropZoneCreate')">
+                     ondrop="handleDrop(event, 'VenueImageFile', 'previewCreate', 'dropZoneCreate')">
                     <i class="fas fa-cloud-arrow-up fa-2x mb-2" style="color:#4988C4;"></i>
                     <p class="mb-1" style="font-size:0.88rem; color:#64748b;">
                         Drag &amp; drop an image here, or
@@ -97,4 +98,38 @@
 
 @section Scripts {
     @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    <script>
+        function previewImage(input, containerId) {
+            const container = document.getElementById(containerId);
+            const img = document.getElementById(containerId + 'Img');
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function (e) {
+                    img.src = e.target.result;
+                    container.classList.remove('d-none');
+                };
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        function clearImage(inputId, containerId) {
+            document.getElementById(inputId).value = '';
+            const container = document.getElementById(containerId);
+            const img = document.getElementById(containerId + 'Img');
+            img.src = '#';
+            container.classList.add('d-none');
+        }
+
+        function handleDrop(event, inputId, containerId, dropZoneId) {
+            event.preventDefault();
+            document.getElementById(dropZoneId).style.borderColor = '#BDE8F5';
+            const input = document.getElementById(inputId);
+
+            const dt = new DataTransfer();
+            dt.items.add(event.dataTransfer.files[0]);
+            input.files = dt.files;
+
+            previewImage(input, containerId);
+        }
+    </script>
 }

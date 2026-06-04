@@ -1,8 +1,334 @@
 ﻿@{
-    ViewData["Title"] = "Home Page";
+    ViewData["Title"] = "Home";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<style>
+    /* Global Typography Reset to Match Editorial Feel */
+    .capital-body {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        color: #334155;
+        background-color: #ffffff;
+    }
+
+    /* Hero Banner Section with Minimal Contrast */
+    .hero-container {
+        position: relative;
+        background: linear-gradient(135deg, #1a3a5c 0%, #1e4d7b 60%, #2563a8 100%);
+        padding: 5rem 3rem 4.5rem;
+        border-radius: 16px;
+        color: #ffffff;
+        margin-bottom: 3.5rem;
+        overflow: hidden;
+    }
+    .hero-container::after {
+        content: '';
+        position: absolute;
+        top: 0; left: 0; right: 0; bottom: 0;
+        background: radial-gradient(circle at 80% 20%, rgba(255,255,255,0.08) 0%, transparent 50%);
+        pointer-events: none;
+    }
+    .hero-tagline {
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 2px;
+        color: rgba(255, 255, 255, 0.75);
+        font-weight: 600;
+        margin-bottom: 1rem;
+        display: block;
+    }
+    .hero-title {
+        font-size: 42px;
+        font-weight: 300;
+        line-height: 1.2;
+        letter-spacing: -0.5px;
+        margin-bottom: 1.5rem;
+        max-width: 650px;
+    }
+    .hero-title strong {
+        font-weight: 600;
+    }
+    .hero-description {
+        font-size: 15px;
+        color: rgba(255, 255, 255, 0.7);
+        max-width: 520px;
+        line-height: 1.6;
+        margin-bottom: 2rem;
+    }
+    .hero-cta-group {
+        display: flex;
+        gap: 12px;
+    }
+
+    /* Primary Corporate CTAs */
+    .btn-capital-primary {
+        background: #ffffff;
+        color: #1a3a5c;
+        padding: 12px 28px;
+        border-radius: 6px;
+        font-size: 13px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        text-decoration: none;
+        transition: all 0.25s ease;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+    }
+    .btn-capital-primary:hover {
+        background: #f8fafc;
+        transform: translateY(-1px);
+    }
+    .btn-capital-outline {
+        background: transparent;
+        color: #ffffff;
+        padding: 12px 28px;
+        border: 1px solid rgba(255,255,255,0.3);
+        border-radius: 6px;
+        font-size: 13px;
+        font-weight: 500;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        text-decoration: none;
+        transition: all 0.25s ease;
+    }
+    .btn-capital-outline:hover {
+        background: rgba(255,255,255,0.08);
+        border-color: #ffffff;
+    }
+
+    /* Core Pillars Section (The Feature Blocks) */
+    .section-title-block {
+        text-align: center;
+        margin-bottom: 3rem;
+    }
+    .section-subtitle {
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 2px;
+        color: #1e4d7b;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+        display: block;
+    }
+    .section-main-heading {
+        font-size: 28px;
+        font-weight: 300;
+        color: #1a3a5c;
+    }
+
+    /* Capital Style Premium Feature Split Card Grid */
+    .feature-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+        gap: 24px;
+        margin-bottom: 4rem;
+    }
+    .feature-card {
+        background: #ffffff;
+        border: 1px solid #edf2f7;
+        border-radius: 12px;
+        overflow: hidden;
+        transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        display: flex;
+        flex-direction: column;
+    }
+    .feature-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 12px 24px rgba(26, 58, 92, 0.04);
+        border-color: #e2e8f0;
+    }
+    .card-graphic-wrapper {
+        height: 200px;
+        background: #f1f5f9;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+        color: #1e4d7b;
+    }
+    .feature-card:nth-child(1) .card-graphic-wrapper { background: linear-gradient(135deg, #e0e9f4 0%, #cbdbe6 100%); }
+    .feature-card:nth-child(2) .card-graphic-wrapper { background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%); }
+    .feature-card:nth-child(3) .card-graphic-wrapper { background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%); }
+    
+    .card-graphic-wrapper i {
+        font-size: 48px;
+        transition: transform 0.3s ease;
+    }
+    .feature-card:hover .card-graphic-wrapper i {
+        transform: scale(1.08);
+    }
+    .card-content-pane {
+        padding: 1.75rem;
+        display: flex;
+        flex-direction: column;
+        flex-grow: 1;
+    }
+    .card-meta-tag {
+        font-size: 10px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        color: #64748b;
+        margin-bottom: 0.5rem;
+    }
+    .card-heading {
+        font-size: 18px;
+        font-weight: 500;
+        color: #1a3a5c;
+        margin-bottom: 0.75rem;
+    }
+    .card-body-text {
+        font-size: 13.5px;
+        color: #64748b;
+        line-height: 1.5;
+        margin-bottom: 1.5rem;
+        flex-grow: 1;
+    }
+    .card-action-link {
+        font-size: 12px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        color: #1e4d7b;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        transition: color 0.2s;
+    }
+    .card-action-link:hover {
+        color: #1a3a5c;
+    }
+
+    /* Minimalist Metrics Matrix Section */
+    .matrix-bar {
+        border-top: 1px solid #edf2f7;
+        border-bottom: 1px solid #edf2f7;
+        padding: 2.5rem 1rem;
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        text-align: center;
+        margin-bottom: 2rem;
+    }
+    .matrix-cell {
+        position: relative;
+    }
+    .matrix-cell:not(:last-child)::after {
+        content: '';
+        position: absolute;
+        right: 0; top: 15%;
+        height: 70%; width: 1px;
+        background-color: #edf2f7;
+    }
+    .matrix-number {
+        font-size: 32px;
+        font-weight: 300;
+        color: #1a3a5c;
+        line-height: 1;
+        margin-bottom: 0.25rem;
+    }
+    .matrix-label {
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        color: #94a3b8;
+        font-weight: 600;
+    }
+</style>
+
+<div class="capital-body">
+
+    <!-- Hero Showcase Header Section -->
+    <div class="hero-container">
+        <span class="hero-tagline">Welcome to EventEase Luxury Portfolio</span>
+        <h1 class="hero-title">Discover multi-functional spaces <strong>designed for spectacular gatherings.</strong></h1>
+        <p class="hero-description">
+            Experience exceptional venue arrangements, dynamic scheduling frameworks, and frictionless booking execution paired alongside meticulous high-end corporate styling.
+        </p>
+        <div class="hero-cta-group">
+            <a asp-controller="Bookings" asp-action="Index" class="btn-capital-primary">Reserve a Space</a>
+            <a asp-controller="Venues" asp-action="Index" class="btn-capital-outline">Explore Venues</a>
+        </div>
+    </div>
+
+    <!-- Section Title Dynamic Header Block -->
+    <div class="section-title-block">
+        <span class="section-subtitle">System Operations</span>
+        <h2 class="section-main-heading">Seamless Event Infrastructure Management</h2>
+    </div>
+
+    <!-- Editorial Feature Dynamic Portal Block Grid -->
+    <div class="feature-grid">
+        
+        <!-- Pillar 1: Bookings -->
+        <div class="feature-card">
+            <div class="card-graphic-wrapper">
+                <i class="fas fa-calendar-check"></i>
+            </div>
+            <div class="card-content-pane">
+                <span class="card-meta-tag">Operations</span>
+                <h3 class="card-heading">Reservations & Scheduling</h3>
+                <p class="card-body-text">
+                    Review live matrix placements, audit price parameters, filter upcoming schedules, and orchestrate client requirements inside a single unified log interface.
+                </p>
+                <a asp-controller="Bookings" asp-action="Index" class="card-action-link">
+                    Manage Bookings <i class="fas fa-arrow-right"></i>
+
+                   
+                </a>
+            </div>
+        </div>
+
+        <!-- Pillar 2: Events -->
+        <div class="feature-card">
+            <div class="card-graphic-wrapper">
+                <i class="fas fa-layer-group"></i>
+            </div>
+            <div class="card-content-pane">
+                <span class="card-meta-tag">Conferences</span>
+                <h3 class="card-heading">Functions & Catalogs</h3>
+                <p class="card-body-text">
+                    Design custom experiences by fine-tuning setup options, parameters, operational date structures, and custom asset galleries.
+                </p>
+                <a asp-controller="Events" asp-action="Index" class="card-action-link">
+                    Review Events <i class="fas fa-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+
+        <!-- Pillar 3: Venues -->
+        <div class="feature-card">
+            <div class="card-graphic-wrapper">
+                <i class="fas fa-map-marker-alt"></i>
+            </div>
+            <div class="card-content-pane">
+                <span class="card-meta-tag">Destinations</span>
+                <h3 class="card-heading">Halls & Capacity Hubs</h3>
+                <p class="card-body-text">
+                    Modify physical architecture limits, audit maximum crowd metrics, adjust structural setup descriptions, and pin coordinate layouts.
+                </p>
+                <a asp-controller="Venues" asp-action="Index" class="card-action-link">
+
+                    Configure Spaces <i class="fas fa-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Thin Minimalist Metrics Matrix Bar -->
+    <div class="matrix-bar">
+        <div class="matrix-cell">
+            <div class="matrix-number">100%</div>
+            <div class="matrix-label">Cohesive Layout</div>
+        </div>
+        <div class="matrix-cell">
+            <div class="matrix-number">200+</div>
+            <div class="matrix-label">Delegate Capacity</div>
+        </div>
+        <div class="matrix-cell">
+            <div class="matrix-number">Premium</div>
+            <div class="matrix-label">Brand Experience</div>
+        </div>
+    </div>
+
 </div>

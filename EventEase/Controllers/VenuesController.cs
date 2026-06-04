@@ -131,12 +131,13 @@ namespace EventEase.Controllers
         // POST: Venues/Edit/5
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(int id, [Bind("Venue_Id,Venue_Name,Venue_Description,Capacity,Location,Venue_Url")] Venue venue)
+        public async Task<IActionResult> Edit(int id, [Bind("Venue_Id,Venue_Name,Venue_Description,Capacity,Location,Venue_Url,VenueImageFile")] Venue venue)
         {
             if (id != venue.Venue_Id)
             {
                 return NotFound();
             }
+            ModelState.Remove("ImageUrl");
 
             if (ModelState.IsValid)
             {
@@ -144,23 +145,21 @@ namespace EventEase.Controllers
                 {
                     if (venue.VenueImageFile != null && venue.VenueImageFile.Length > 0)
                     {
-                        // Upload new image to Azurite and store the returned blob URL
+
+                        await _blobService.DeleteImageAsync(venue.Venue_Url);
                         venue.Venue_Url = await _blobService.UploadImageAsync(venue.VenueImageFile);
+
                     }
                     else
                     {
-                        // ✅ FIX: No new image uploaded, so preserve the existing image URL
-                        var existingVenue = await _context.Venue.AsNoTracking()
-                                                .FirstOrDefaultAsync(v => v.Venue_Id == venue.Venue_Id);
-                        venue.Venue_Url = existingVenue?.Venue_Url;
+                        // Preserve the existing URL from the DB
+                        var existing = await _context.Venue.AsNoTracking()
+                                            .FirstOrDefaultAsync(v => v.Venue_Id == venue.Venue_Id);
+                        venue.Venue_Url = existing?.Venue_Url;
                     }
-
-                    // ✅ FIX: Use Update instead of Add (Add would try to insert a duplicate record)
                     _context.Update(venue);
                     await _context.SaveChangesAsync();
-
-                    // ✅ FIX: Updated success message to say "updated" instead of "created"
-                    TempData["SuccessMessage"] = $"Venue '{venue.Venue_Name}' updated successfully.";
+                    TempData["SucessMessage"] = $"venue {venue.Venue_Name} was updated successfully";
                     return RedirectToAction(nameof(Index));
                 }
                 catch (ArgumentException ex)
@@ -209,13 +208,21 @@ namespace EventEase.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteConfirmed(int id)
         {
-            var venue = await _context.Venue.FindAsync(id);
-            if (venue != null)
+            //var venue = await _context.Venue.FirstOrDefaultAsync(e => e.Venue_Id == id);
+            //ask chloe 
+            var venue = await _context.Venue.Include(e => e.Bookings).FirstOrDefaultAsync(e => e.Venue_Id == id);
+            if (venue == null)
             {
-                _context.Venue.Remove(venue);
+                return NotFound();
+            }
+            if (!string.IsNullOrEmpty(venue.Venue_Url))
+            {
+                await _blobService.DeleteImageAsync(venue.Venue_Url);
             }
 
+            _context.Venue.Remove(venue);
             await _context.SaveChangesAsync();
+            TempData["SuccessMessage"] = $"venue {venue.Venue_Name} was deleted successfully";
             return RedirectToAction(nameof(Index));
         }
 

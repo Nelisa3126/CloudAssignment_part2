@@ -7,16 +7,19 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using EventEase.Data;
 using EventEase.Models;
+using EventEase.Services;
 
 namespace EventEase.Controllers
 {
     public class EventsController : Controller
     {
         private readonly EventEaseContext _context;
+        private readonly BlobService _blobService;
 
-        public EventsController(EventEaseContext context)
+        public EventsController(EventEaseContext context, BlobService blobService)
         {
             _context = context;
+            _blobService = blobService;
         }
 
         // GET: Events
@@ -54,13 +57,35 @@ namespace EventEase.Controllers
         // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create([Bind("Event_Id,Event_Name,StartDate,EndDate,Event_Url")] Event @event)
+        public async Task<IActionResult> Create([Bind("Event_Id,Event_Name,EventType,StartDate,EndDate,ImageFile")] Event @event)
         {
+            ModelState.Remove("ImageUrl");
             if (ModelState.IsValid)
             {
-                _context.Add(@event);
-                await _context.SaveChangesAsync();
-                return RedirectToAction(nameof(Index));
+                try
+                {
+                    if (@event.ImageFile != null && @event.ImageFile.Length > 0)
+                    {
+                        @event.ImageUrl = await _blobService.UploadImageAsync(@event.ImageFile);
+                    }
+                    else
+                    {
+                        @event.ImageUrl= null;
+                    }
+                    _context.Add(@event);
+                    await _context.SaveChangesAsync();
+                    TempData["SuccessMessage"] = $"Event {@event.Event_Name} was added successfully";
+                    return RedirectToAction(nameof(Index));
+
+                }
+                catch(ArgumentException ex)
+                {
+                    ModelState.AddModelError("ImageFile", ex.Message);
+                }
+                catch(InvalidOperationException ex)
+                {
+                    ModelState.AddModelError("", $"Image uplaod failed: {ex.Message}");
+                }
             }
             return View(@event);
         }
@@ -86,19 +111,28 @@ namespace EventEase.Controllers
         // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(int id, [Bind("Event_Id,Event_Name,StartDate,EndDate,Event_Url")] Event @event)
+        public async Task<IActionResult> Edit(int id, [Bind("Event_Id,Event_Name,EventType,StartDate,EndDate,ImageUrl,ImageFile")] Event @event)
         {
             if (id != @event.Event_Id)
             {
                 return NotFound();
             }
+            ModelState.Remove("ImageUrl");
+            
 
             if (ModelState.IsValid)
             {
                 try
                 {
+                    if (@event.ImageFile != null && @event.ImageFile.Length > 0)
+                    {
+                        await _blobService.DeleteImageAsync(@event.ImageUrl);
+                        @event.ImageUrl = await _blobService.UploadImageAsync(@event.ImageFile);
+                    }
                     _context.Update(@event);
                     await _context.SaveChangesAsync();
+                    TempData["SuccessMessage"] = $"event {@event.Event_Name} was updated successfully";
+                    return RedirectToAction(nameof(Index));
                 }
                 catch (DbUpdateConcurrencyException)
                 {
@@ -111,7 +145,15 @@ namespace EventEase.Controllers
                         throw;
                     }
                 }
-                return RedirectToAction(nameof(Index));
+                catch (ArgumentException ex)
+                {
+                    ModelState.AddModelError("ImageFile", ex.Message);
+                }
+                catch (InvalidOperationException ex)
+                {
+                    ModelState.AddModelError("", $"Image uplaod failed: {ex.Message}");
+                }
+                
             }
             return View(@event);
         }
@@ -139,13 +181,19 @@ namespace EventEase.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteConfirmed(int id)
         {
-            var @event = await _context.Event.FindAsync(id);
-            if (@event != null)
+            var @event = await _context.Event.FirstAsync(e => e.Event_Id == id);
+            if (@event == null)
             {
-                _context.Event.Remove(@event);
+                return NotFound();
+            }
+            if (@event.ImageFile != null)
+            {
+                await _blobService.DeleteImageAsync(@event.ImageUrl);
             }
 
+            _context.Event.Remove(@event);
             await _context.SaveChangesAsync();
+            TempData["SuccessMessage"] = $"event {@event.Event_Name} was deleted successfully";
             return RedirectToAction(nameof(Index));
         }
 

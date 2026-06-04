@@ -1,79 +1,259 @@
 ﻿@model IEnumerable<EventEase.Models.Booking>
+@{ ViewData["Title"] = "Bookings"; }
 
-@{
-    ViewData["Title"] = "Bookings";
-}
-
-<h1>Bookings</h1>
-
-@if (TempData["SuccessMessage"] != null)
-{
-    <div class="alert alert-success alert-dismissible fade show" role="alert">
-        @TempData["SuccessMessage"]
-        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-    </div>
-}
-
-<p>
-    <a asp-action="Create" class="btn btn-primary">Create New</a>
-</p>
-
-<!-- Search Bar -->
-<form asp-action="Index" method="get" class="d-flex gap-2 mb-4">
-    <div style="position:relative; flex-grow:1;">
-        <input type="text"
-               name="searchQuery"
-               value="@ViewData["SearchQuery"]"
-               class="form-control"
-               placeholder="Search by Event or Venue..." />
-    </div>
-    <button type="submit" class="btn btn-primary">Search</button>
-    @if (!string.IsNullOrEmpty(ViewData["SearchQuery"]?.ToString()))
-    {
-        <a asp-action="Index" class="btn btn-secondary">Clear</a>
+<style>
+    .page-header {
+        background: linear-gradient(135deg, #1a3a5c 0%, #1e4d7b 60%, #2563a8 100%);
+        padding: 2rem 2rem 1.5rem;
+        border-radius: 12px;
+        margin-bottom: 1.5rem;
     }
-</form>
+    .page-header-inner { display: flex; align-items: center; gap: 14px; }
+    .header-icon {
+        width: 44px; height: 44px;
+        background: rgba(255,255,255,0.15);
+        border-radius: 8px;
+        display: flex; align-items: center; justify-content: center;
+    }
+    .header-icon i { font-size: 22px; color: #fff; }
+    .header-title { color: #fff; font-size: 22px; font-weight: 500; }
+    .header-sub { color: rgba(255,255,255,0.65); font-size: 13px; margin-top: 2px; }
+    .filter-card {
+        background: #fff;
+        border: 1px solid #e5e7eb;
+        border-radius: 12px;
+        padding: 1.25rem 1.5rem;
+        margin-bottom: 1.25rem;
+    }
+    .filter-row {
+        display: grid;
+        grid-template-columns: 2fr 1.5fr 1fr 1fr;
+        gap: 14px;
+        align-items: end;
+    }
+    .filter-group label {
+        font-size: 12px;
+        color: #6b7280;
+        margin-bottom: 5px;
+        display: flex; align-items: center; gap: 5px;
+    }
+    .filter-group input,
+    .filter-group select {
+        width: 100%;
+        padding: 7px 10px;
+        border: 1px solid #e5e7eb;
+        border-radius: 8px;
+        font-size: 13px;
+        background: #f9fafb;
+    }
+    .btn-apply {
+        background: #1e4d7b; color: #fff;
+        border: none; padding: 8px 18px;
+        border-radius: 8px; font-size: 13px;
+        cursor: pointer; margin-top: 1rem;
+        display: inline-flex; align-items: center; gap: 6px;
+    }
+    .btn-clear {
+        background: transparent; color: #6b7280;
+        border: 1px solid #e5e7eb; padding: 8px 18px;
+        border-radius: 8px; font-size: 13px;
+        cursor: pointer; margin-top: 1rem; margin-left: 8px;
+        display: inline-flex; align-items: center; gap: 6px;
+        text-decoration: none;
+    }
+    .table-header {
+        display: flex; align-items: center;
+        justify-content: space-between; margin-bottom: 10px;
+    }
+    .results-count { font-size: 13px; color: #6b7280; }
+    .btn-add {
+        background: #1e4d7b; color: #fff;
+        border: none; padding: 8px 18px;
+        border-radius: 20px; font-size: 13px;
+        cursor: pointer; text-decoration: none;
+        display: inline-flex; align-items: center; gap: 6px;
+    }
+    .bookings-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .bookings-table thead tr { background: #1a3a5c; }
+    .bookings-table thead th {
+        padding: 10px 12px; color: rgba(255,255,255,0.85);
+        font-weight: 500; text-align: left; font-size: 11px;
+    }
+    .bookings-table tbody tr { border-bottom: 1px solid #f3f4f6; }
+    .bookings-table tbody tr:hover { background: #f9fafb; }
+    .bookings-table tbody td { padding: 10px 12px; vertical-align: middle; }
+    .id-badge {
+        width: 28px; height: 28px; border-radius: 50%;
+        background: #1e4d7b; color: #fff;
+        display: flex; align-items: center; justify-content: center;
+        font-size: 11px; font-weight: 500;
+    }
+    .type-badge {
+        padding: 3px 10px; border-radius: 12px;
+        font-size: 11px; font-weight: 500;
+        background: #E1F5EE; color: #0F6E56;
+    }
+    .date-main { font-weight: 500; }
+    .date-time { color: #6b7280; font-size: 11px; }
+    .btn-details {
+        background: transparent; border: 1px solid #e5e7eb;
+        color: #374151; padding: 4px 10px;
+        border-radius: 6px; font-size: 11px; cursor: pointer;
+    }
+    .btn-edit {
+        background: #1e4d7b; color: #fff;
+        border: none; padding: 4px 10px;
+        border-radius: 6px; font-size: 11px; cursor: pointer;
+    }
+    .btn-delete {
+        background: #FCEBEB; color: #A32D2D;
+        border: none; padding: 4px 10px;
+        border-radius: 6px; font-size: 11px; cursor: pointer;
+    }
+    .filters-active {
+        font-size: 12px; color: #6b7280;
+        margin-top: 10px; padding-left: 4px;
+    }
+</style>
 
-@if (!string.IsNullOrEmpty(ViewData["SearchQuery"]?.ToString()))
-{
-    <p style="font-size:0.85rem; color:#64748b;">
-        Showing results for: <strong>@ViewData["SearchQuery"]</strong>
-    </p>
-}
-
-@if (!Model.Any())
-{
-    <div class="alert alert-info">
-        No bookings found.
+<!-- Page Header -->
+<div class="page-header">
+    <div class="page-header-inner">
+        <div class="header-icon">
+            <i class="fas fa-calendar-alt"></i>
+        </div>
+        <div>
+            <div class="header-title">Bookings</div>
+            <div class="header-sub">Manage and view all event bookings</div>
+        </div>
     </div>
-}
-else
-{
-    <table class="table table-striped table-hover">
-        <thead class="table-dark">
+</div>
+
+<!-- Filter Panel -->
+<div class="filter-card">
+    <form asp-action="Index" method="get">
+        <div class="filter-row">
+
+            <div class="filter-group">
+                <label><i class="fas fa-search"></i> Search</label>
+                <input type="text" name="searchQuery"
+                       value="@ViewData["SearchQuery"]"
+                       placeholder="Search by event name or venue description..." />
+            </div>
+
+            <div class="filter-group">
+                <label><i class="fas fa-layer-group"></i> Event Type</label>
+                <select name="selectedCategory">
+                    <option value="">All Categories</option>
+                    @foreach (EventEase.Models.EventType category in
+                        Enum.GetValues(typeof(EventEase.Models.EventType)))
+                    {
+                        <option value="@category"
+                            selected="@(ViewData["SelectedCategory"]?.ToString()
+                                == category.ToString())">
+                            @category
+                        </option>
+                    }
+                </select>
+            </div>
+
+            <div class="filter-group">
+                <label><i class="fas fa-calendar-day"></i> From</label>
+                <input type="date" name="startDate"
+                       value="@ViewData["StartDate"]" />
+            </div>
+
+            <div class="filter-group">
+                <label><i class="fas fa-calendar-check"></i> To</label>
+                <input type="date" name="endDate"
+                       value="@ViewData["EndDate"]" />
+            </div>
+
+        </div>
+
+        <button type="submit" class="btn-apply">
+            <i class="fas fa-filter"></i> Apply Filters
+        </button>
+
+        @{
+            bool hasFilters =
+                !string.IsNullOrWhiteSpace(ViewData["SearchQuery"]?.ToString()) ||
+                !string.IsNullOrWhiteSpace(ViewData["SelectedCategory"]?.ToString()) ||
+                !string.IsNullOrWhiteSpace(ViewData["StartDate"]?.ToString()) ||
+                !string.IsNullOrWhiteSpace(ViewData["EndDate"]?.ToString());
+        }
+
+        @if (hasFilters)
+        {
+            <a asp-action="Index" class="btn-clear">
+                <i class="fas fa-times"></i> Clear Filters
+            </a>
+
+            <div class="filters-active">
+                <i class="fas fa-filter"></i> Filters active
+                @if (!string.IsNullOrWhiteSpace(ViewData["SearchQuery"]?.ToString()))
+                { <span> | Search: <strong>@ViewData["SearchQuery"]</strong></span> }
+                @if (!string.IsNullOrWhiteSpace(ViewData["SelectedCategory"]?.ToString()))
+                { <span> | Event Type: <strong>@ViewData["SelectedCategory"]</strong></span> }
+                @if (!string.IsNullOrWhiteSpace(ViewData["StartDate"]?.ToString()))
+                { <span> | From: <strong>@ViewData["StartDate"]</strong></span> }
+                @if (!string.IsNullOrWhiteSpace(ViewData["EndDate"]?.ToString()))
+                { <span> | To: <strong>@ViewData["EndDate"]</strong></span> }
+            </div>
+        }
+
+    </form>
+</div>
+
+<!-- Table Header -->
+<div class="table-header">
+    <span class="results-count">
+        <i class="fas fa-list"></i> @Model.Count() booking(s) found
+    </span>
+    <a asp-action="Create" class="btn-add">
+        <i class="fas fa-plus"></i> Add New Booking
+    </a>
+</div>
+
+<!-- Bookings Table -->
+<table class="bookings-table">
+    <thead>
+        <tr>
+            <th># ID</th>
+            <th>Venue</th>
+            <th>Event</th>
+            <th>Event Type</th>
+            <th>Booking Date</th>
+            <th>Price</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
             <tr>
-                <th>@Html.DisplayNameFor(model => model.Booking_Date)</th>
-                <th>Price</th>
-                <th>Event</th>
-                <th>Venue</th>
-                <th>Actions</th>
+                <td><div class="id-badge">#@item.Booking_Id</div></td>
+                <td>@item.Venue?.Venue_Name</td>
+                <td>@item.Event?.Event_Name</td>
+                <td><span class="type-badge">@item.Event?.EventType</span></td>
+                <td>
+                    <div class="date-main">
+                        @item.Booking_Date.ToString("dd MMM yyyy")
+                    </div>
+                    <div class="date-time">
+                        @item.Booking_Date.ToString("HH:mm")
+                    </div>
+                </td>
+                <td>@item.Price</td>
+                <td>
+                    <a asp-action="Details" asp-route-id="@item.Booking_Id"
+                       class="btn-details">Details</a>
+                    <a asp-action="Edit" asp-route-id="@item.Booking_Id"
+                       class="btn-edit">Edit</a>
+                    <a asp-action="Delete" asp-route-id="@item.Booking_Id"
+                       class="btn-delete">Delete</a>
+                </td>
             </tr>
-        </thead>
-        <tbody>
-            @foreach (var item in Model)
-            {
-                <tr>
-                    <td>@item.Booking_Date.ToString("yyyy-MM-dd")</td>
-                    <td>R @item.Price</td>
-                    <td>@item.Event?.Event_Name</td>
-                    <td>@item.Venue?.Venue_Name</td>
-                    <td>
-                        <a asp-action="Edit" asp-route-id="@item.Booking_Id" class="btn btn-sm btn-warning">Edit</a>
-                        <a asp-action="Details" asp-route-id="@item.Booking_Id" class="btn btn-sm btn-info">Details</a>
-                        <a asp-action="Delete" asp-route-id="@item.Booking_Id" class="btn btn-sm btn-danger">Delete</a>
-                    </td>
-                </tr>
-            }
-        </tbody>
-    </table>
-}
+        }
+    </tbody>
+</table>

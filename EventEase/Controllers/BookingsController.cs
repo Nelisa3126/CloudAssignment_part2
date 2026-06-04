@@ -20,20 +20,56 @@ namespace EventEase.Controllers
         }
 
         // GET: Bookings
-        public async Task<IActionResult> Index(string? searchQuery)
+        public async Task<IActionResult> Index(string? searchQuery, string? selectedCategory, 
+            DateTime? startDate, DateTime? endDate)
         {
+            //Preserve Filter values for the view
             ViewData["SearchQuery"] = searchQuery;
+            ViewData["SelectedCategory"] = selectedCategory;
+            ViewData["StartDate"] = startDate?.ToString("yyyy-MM-dd");
+            ViewData["EndDate"] = endDate?.ToString("yyyy-MM-dd");
+
+            //Build category dropdown from EventType enum
+            ViewBag.CategoryList = new SelectList(
+                Enum.GetValues(typeof(EventType))
+                .Cast<EventType>()
+                .Select(x => new { Value = x.ToString(), Text = x.ToString() }),
+                "Value",
+                "Text",
+                selectedCategory);
+
+            //Start with base query
 
             var bookings = _context.Booking
                 .Include(b => b.Event)
                 .Include(b => b.Venue)
                 .AsQueryable();
-
+            //Filter by event Name or Venue Description
             if (!string.IsNullOrWhiteSpace(searchQuery))
             {
+                var term = searchQuery.Trim();
                 bookings = bookings.Where(b =>
-                    b.Event!.Event_Name.StartsWith(searchQuery) ||
-                    b.Venue!.Venue_Description.StartsWith(searchQuery));
+                    b.Event!= null && b.Event.Event_Name.Contains(term) ||
+                    b.Venue!= null && b.Venue.Venue_Description.Contains(term));
+            }
+            //Filter by EventType category
+            if (!string.IsNullOrWhiteSpace(selectedCategory) &&
+                Enum.TryParse<EventType>(selectedCategory, out var categoryValue))
+            {
+                bookings = bookings.Where(b =>
+                b.Event != null &&
+                b.Event.EventType == categoryValue);
+            }
+            //filter by start Date
+            if (startDate.HasValue)
+            {
+                bookings = bookings.Where(b => b.Booking_Date.Date >= startDate.Value.Date);
+            }
+
+            //Filter by End Date
+            if (endDate.HasValue)
+            {
+                bookings = bookings.Where(b => b.Booking_Date.Date <= endDate.Value.Date);
             }
 
             return View(await bookings.ToListAsync());

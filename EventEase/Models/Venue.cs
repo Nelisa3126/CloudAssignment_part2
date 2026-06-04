@@ -12,7 +12,7 @@ namespace EventEase.Models
         [Required(ErrorMessage = "Description is required.")]
         public string Venue_Description { get; set; } = null!;
         [Required(ErrorMessage = "Capacity is required.")]
-        [Range(1, 160, ErrorMessage = "Capacity must be between 1 and 160.")]
+        [Range(1, 1600, ErrorMessage = "Capacity must be between 1 and 1600.")]
         public int Capacity { get; set; }
         [Required(ErrorMessage = "Location is required.")]
         [StringLength(100, ErrorMessage = "Location cannot exceed 100 characters.")]

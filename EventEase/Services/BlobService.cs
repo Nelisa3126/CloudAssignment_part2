@@ -14,10 +14,7 @@ namespace EventEase.Services
         public BlobService(IConfiguration configuration)
         {
             var connectionString = configuration.GetConnectionString("AzureBlobStorage")!;
-            if (string.IsNullOrWhiteSpace(connectionString))
-            {
-                throw new InvalidOperationException("Storage connection string is missing");
-            }
+
             _containerName = configuration["BlobContainerName"] ?? "eventeasecontainer";
             _blobServiceClient = new BlobServiceClient(connectionString);
         }
